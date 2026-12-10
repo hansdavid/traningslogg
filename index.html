@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Träningslogg</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#23292f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  practical gym-floor tool: big targets, short words, no fuss
+   IDEA   a coach's printed training card turned into a logbook you fill in between sets
+   PICTURE the open session card itself, with an original line figure per exercise
+   COLOUR chalk white, iron-slate band, weight-plate red accent, green for done
+   TYPE   Barlow Condensed (gym signage) + Inter; LAYOUT one column, pass tabs, sticky rest timer */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#15181b,#ecebe7);--mut:light-dark(#59616a,#a3aab0);--line:light-dark(#e1e4e7,#2b3035);--tile:light-dark(#f2f3f4,#1b1f23);--band:light-dark(#23292f,#08090a);--acc:light-dark(#cf2c24,#ff5d50);--accs:light-dark(#fce9e7,#3b1714);--ok:light-dark(#1d7748,#4fc98c);--fig:light-dark(#2a3036,#e6e3dd);--fig2:light-dark(#a7aeb5,#5d646a);--eq:light-dark(#747c84,#8f979e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--band);color:#f1efea;padding:18px 0 0}
+header h1{font-size:40px}
+.sub{color:#b8bec3;font-size:14px;margin:4px 0 14px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;display:flex;align-items:center;padding:0 16px;min-height:46px;color:#cfd3d6;text-decoration:none;font:600 19px "Barlow Condensed",sans-serif;border-radius:9px 9px 0 0}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+</style>
+<header><div class="wrap"><h1>Träningslogg</h1><p class="sub" id="status">Ansluter till lagring…</p>
+<nav id="nav"><a href="#p1">Pass 1</a><a href="#p2">Pass 2</a><a href="#p3">Pass 3</a><a href="#utveckling">Utveckling</a></nav></div></header>
+
+<style>
+main{padding:18px 0 130px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:14px}
+.top h2{font-size:36px}
+.date{display:flex;flex-direction:column;font-size:13px;color:var(--mut)}
+.date input,.pick select{min-height:46px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:16px;color:var(--ink)}
+.warm{background:var(--tile);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:0 14px;min-height:42px;font-size:14px}
+.chip.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.rest{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:4px 0}
+.rest::before,.rest::after{content:"";flex:1;border-top:1px dashed var(--line)}
+.ex{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.eh{display:flex;gap:10px;align-items:center}
+.blk{flex:none;min-width:34px;height:28px;padding:0 6px;border-radius:7px;background:var(--accs);color:var(--acc);font:700 17px "Barlow Condensed",sans-serif;display:grid;place-items:center}
+.eh h3{font-size:25px}
+.eb{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;margin-top:10px}
+.figs{display:flex;flex-direction:column;gap:6px}
+.pose{width:132px;height:110px;background:var(--tile);border-radius:10px;display:block}
+.mm{width:132px;height:74px;background:var(--tile);border-radius:10px;display:block;padding:4px 0}
+.sil{fill:var(--fig2)}.sill{stroke:var(--fig2);stroke-linecap:round;fill:none}.msc{fill:var(--acc)}
+.rx{font-size:16px;font-weight:600;margin:0}
+.an{font-size:15px;margin:8px 0 0}.an b{display:block;font-size:14px}
+.last{font-size:13px;color:var(--mut);margin:8px 0 0}
+details{margin-top:8px}summary{cursor:pointer;min-height:42px;display:flex;align-items:center;color:var(--acc);font-weight:600;font-size:15px}
+details p{font-size:15px;margin:2px 0 8px}
+.wt{margin:0 0 10px;font-size:15px}
+@media(max-width:480px){.eb{grid-template-columns:96px minmax(0,1fr);gap:12px}.pose,.mm{width:96px}.pose{height:80px}.mm{height:56px}}
+.pose .lm,.pose .lb{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:6}
+.pose .lm{stroke:var(--fig)}.pose .lb{stroke:var(--fig2)}.pose .tr{stroke-width:9}.hd{fill:var(--fig)}
+.gr{stroke:var(--fig2);stroke-width:1.5}.eqs{stroke:var(--eq);stroke-width:3;stroke-linecap:round}.thick{stroke-width:5}
+.cb{stroke:var(--eq);stroke-width:1.3;stroke-dasharray:2 2}.eqf{fill:var(--eq)}.eqf2{fill:var(--eq);opacity:.45}.pl{fill:var(--acc)}.hub{fill:var(--tile)}
+.sets{margin-top:12px;display:grid;gap:6px}
+.set{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:6px;border-radius:11px;background:var(--tile)}
+.ex.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 7%,var(--bg))}.ex.done .set{background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.set .n{font:700 19px "Barlow Condensed",sans-serif;text-align:center;color:var(--mut)}
+.set label{display:flex;align-items:center;gap:5px;font-size:11px;line-height:1.1;color:var(--mut)}.set label span{flex:none;width:38px;white-space:normal}
+.set input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:6px 8px;font-size:19px;font-weight:600;text-align:right;color:var(--ink)}
+.bwl{font-size:13px;color:var(--mut);padding-left:4px}
+.eh h3{flex:1}.chk{flex:none;min-height:48px;min-width:96px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:600;font-size:16px;color:var(--mut)}
+.ex.done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.hint{font-size:13px;color:var(--ok);margin:8px 0 0;font-weight:600}
+.save{display:block;width:100%;min-height:56px;margin:22px 0 6px;border:0;border-radius:13px;background:var(--acc);color:#fff;font:700 23px "Barlow Condensed",sans-serif}
+.save:disabled{opacity:.5;cursor:default}
+.msg{min-height:1.5em;font-size:14px;text-align:center;color:var(--mut);margin:0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.kpi{background:var(--tile);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font:700 clamp(24px,6vw,34px) "Barlow Condensed",sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}
+.pick{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);margin-top:12px}
+.fig{position:relative;min-height:240px;background:var(--tile);border-radius:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:12px Inter,sans-serif;fill:var(--mut)}.fig .vl{fill:var(--ink);font-weight:600}
+h3.sec{font-size:24px;margin:26px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500}td.r,th.r{text-align:right}.nw{white-space:nowrap}
+.hist{list-style:none;padding:0;margin:4px 0}
+.hist li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist small{color:var(--mut);display:block}
+.del,.tool{min-height:42px;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:0 14px;font-size:14px;flex:none}
+.del.arm{background:var(--acc);color:#fff;border-color:var(--acc)}
+.empty{background:var(--tile);border-radius:12px;padding:18px;color:var(--mut)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.imp{display:inline-flex;align-items:center;cursor:pointer}
+</style>
+<main><div class="wrap" id="main"></div></main>
+
+<style>
+.timer{position:fixed;left:0;right:0;bottom:0;background:var(--band);color:#f1efea;padding:10px max(3vw,10px);display:flex;gap:6px;align-items:center;justify-content:center;z-index:5}
+.timer button{min-height:44px;border-radius:10px;border:1px solid #434b52;background:transparent;color:#f1efea;padding:0 12px;font-weight:600;font-size:15px}
+.timer button.sel{background:var(--acc);border-color:var(--acc)}
+.tl{font-size:13px;color:#b8bec3}
+.tv{font:700 32px "Barlow Condensed",sans-serif;min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.timer.done .tv{color:#7ee2a8}
+.timer[hidden]{display:none}
+</style>
+<div class="timer" id="timer"><span class="tl">Vila</span><span class="tv" id="tv">1:30</span>
+<button data-t="60">1:00</button><button data-t="90" class="sel">1:30</button><button data-t="120">2:00</button><button data-t="0" aria-label="Stoppa timern">Stopp</button></div>
+
+<script>
+{
+const KG=[{k:'kg',u:'kg'},{k:'reps',u:'reps'}];
+const S=(n,o)=>Array.from({length:n},()=>({...o}));
+const WARM1='Uppvärmning - 5 min roddmaskin\nFöljt av:\n4 spiderman\n5 knäböj\n5 isärdrag\n10 golv till tak\nx3 varv';
+const WARM23='Uppvärmning; först 5 min roddmaskin\n+ 3 varv av:\n4 spiderman\n5 knäböj\n5 isärdrag\n10 golv till tak';
+const PROGRAM=[
+ {id:'p1',name:'Pass 1',warm:WARM1,ex:[
+  {id:'mlk',b:'0',name:'Marklyft klassiska',f:['quad'],k:['lowb','glut','ham'],
+   txt:'Stå axelbrett och greppa skivstången precis utanför knäna, stående i marklyftsposition med rak rygg och stången intill underbenen. Skapa buktryck genom att andas in och spänna bålen, för att bibehålla en rak och stabil rygg genom lyftet. Lyft rakt upp genom att räta på knä och höft till upprätt position. Återgå till startposition.',
+   tip:'Att tänka på: Stången ska hänga i raka armar, så nära kroppen som möjligt genom hela rörelsen, utan att hindra fullgod teknik.',
+   rx:['1: 40-50 kg , 4 set , 8 reps'],sets:S(4,{kg:40,reps:8})},
+  {id:'arr',b:'1A',name:'Armhävning mot räcke, lågt',f:['chest','sho'],k:['tri'],bw:1,
+   txt:'Stå med händerna placerade på ett räcke i låg position och kroppen i en rak linje. Aktivera bålen och håll en stabil position genom hela rörelsen.\nSänk kroppen genom att böja armarna tills bröstet närmar sig räcket. Pressa dig tillbaka till startposition genom att sträcka armarna.',
+   rx:['1: 3 set , 8 reps'],sets:S(3,{reps:8})},
+  {id:'hls',b:'1B',name:'Stående hantellyft åt sidan',f:['sho'],k:['sho'],hand:1,
+   txt:'Stå med neutral rygg och anspänning i bålen, med lätt böjda armbågar och hantlarna utanför axelled. Lyft armarna uppåt och utåt i en cirkulär rörelse utan att höja axlarna. I toppläget är lillfingersidan av handen riktad mot taket. Vänd rörelsen när armbågarna och händerna är i höjd med axeln.',
+   rx:['1: 3 set , 10 reps'],notes:'5+5 kg',sets:S(3,{kg:5,reps:10})},
+  {id:'lc',b:'2A',name:'Lårcurl sittande',f:[],k:['ham'],
+   txt:'Justera ryggstödet så att knäna är i linje med maskinens rotationsaxel när du sitter tillrätta. Använd spaken för att komma i position med benstöden under vrister och knän. Fatta handtagen och stabilisera kroppen. Pressa nedåt och bakåt tills fötterna befinner sig under sitsen, gärna mot stoppläget, håll emot långsamt till startposition.',
+   rx:['1: 35 kg , 3 set , 8 reps'],sets:S(3,{kg:35,reps:8})},
+  {id:'be',b:'2B',name:'Benspark',f:['quad'],k:[],
+   txt:'Justera ryggstödet så att knäna är i linje med maskinens rotationsaxel när du sitter tillrätta. Justera smalbensstödet så att det sitter bekvämt och att foten har fullgod rörelse och kan slappna av. Fatta handtagen och stabilisera kroppen. Pressa framåt och uppåt tills knäleden är helt utsträckt. Sänk tillbaka långsamt till utgångsläget. Vänd rörelsen innan viktplattorna slår ihop.',
+   rx:['1: 35 kg , 3 set , 8 reps'],sets:S(3,{kg:35,reps:8})},
+  {id:'sr',b:'3A',name:'Sittande rodd',pose:'cr',f:['sho'],k:['trap','lat'],
+   txt:'Sitt med rak rygg, lätt framåtlutad, med lätt böjda knän. För tillbaka överkropp och axlar och dra handtaget mot magen samtidigt som du lyfter bröstkorgen. Pressa ihop skulderbladen i slutpositionen. Återgå långsamt till startpositionen.',
+   rx:['1: 50 kg , 3 set , 8 reps'],sets:S(3,{kg:50,reps:8})},
+  {id:'ppd',b:'3B',name:'Pallof press i dragmaskin',pose:'pal',f:['abs','obl'],k:[],side:1,
+   txt:'Fäst vajern mellan midje- och brösthöjd. Greppa handtaget med båda händerna och håll intill kroppen med böjda armbågar, där du står placerad med sidan åt dragmaskinen. Skjut armarna rakt framåt tills armbågarna är nästan raka. Kom långsamt tillbaka till utgångsläget. Överkroppen hålls rak och stabil genom hela rörelsen. Undvik rotation. Ju bredare isär med benen desto lättare.',
+   rx:['1: 9 kg , 3 set , 8 reps'],notes:'Knästående\n8 per sida',sets:S(3,{kg:9,reps:8})},
+  {id:'ski',b:'4',name:'SkiErg Stakning',heart:1,erg:1,
+   txt:'Starta draget med händerna i höjd med öronen ungefär. Luta dig lätt framåt. Spänn magen och håll emot med benen. Stå ganska nära stakmaskinen, så att du kan inleda staktaget med böjda armar och jobba nära kroppen. Man tar generellt ta lite kortare staktag på SkiErg än vad man gör i flacka partier på skidor och rullskidor.\nRes dig upp lätt framåtlutad efter avslutat staktag, så hålls tyngdpunkten långt fram. Anpassa tekniken efter motståndet. På tyngre motstånd behöver du generellt ha mer böjda armar och ta kortare tag. Vill efterlikna att staka i utmanande uppförsbackar, öka frekvensen. Under intervallpass, sträva under 50 staktag per minut på intervallerna.',
+   rx:[],notes:'45 sek jobb - 30 sek vila x4',sets:S(4,{m:'',spm:''})}]},
+ {id:'p2',name:'Pass 2',warm:WARM23,ex:[
+  {id:'bbs',b:'0',name:'Benböj mot stol, bänk, pall',f:['quad'],k:['glut'],
+   txt:'Stå upprest framför en stol. Benen ska hållas i cirka en höftbredds avstånd. Knän/tår lätt vinklade utåt. Gör ett knäböj så att du precis nuddar pallen/stolen. Pressa dig tillbaka till utgångsläget med utsträckt höft.',
+   rx:['1: 20 kg','2: 30 kg','3: 40 kg','4: 40 kg'],notes:'8-10 x4',sets:[{kg:20,reps:'8-10'},{kg:30,reps:'8-10'},{kg:40,reps:'8-10'},{kg:40,reps:'8-10'}]},
+  {id:'chn',b:'1A',name:'Chins - Assisterad alt 1',f:['sho'],k:['lat','trap'],assist:1,
+   txt:'Greppa stången något bredare än axelbrett och häng med ett gummiband fäst runt knäna. Sänk axlar och skuldror och dra dig uppåt tills hakan kommer ovanför stången. Sänk långsamt tillbaka ner. Repetera.',
+   rx:['1: 3 set , 4-6 reps'],notes:'40 kg hjälpvikt',sets:S(3,{kg:40,reps:'4-6'})},
+  {id:'mp',b:'1B',name:'Stående axelpress - Militärpress',f:['sho'],k:['sho'],
+   txt:'Stå med stången vilandes på bröstet och fixera mage- och korsrygg. Pressa upp tills stången hålls med raka armar över huvudet. Sänk långsamt och upprepa.',
+   rx:['1: 20 kg , 3 set , 8-10 reps'],notes:'Sittande på golvet',sets:S(3,{kg:20,reps:'8-10'})},
+  {id:'bss',b:'2A',name:'Bulgarian split squat',f:['quad'],k:['glut','ham'],bw:1,side:1,
+   txt:'Stå på det främre aktiva benet, med det andra vilandes på en bänk eller dylikt en bit bakom dig. Sänk kroppen kontrollerat genom att böja i höft och knä. Låt knät följa fotens riktning och behåll god kontroll genom rörelsen. Utför dina repetitioner och byt ben.',
+   rx:[],notes:'8+8 x3 varv',sets:S(3,{reps:8})},
+  {id:'bcc',b:'2B',name:'Bicepscurl med stång i dragmaskin',f:['bic'],k:[],
+   txt:'Stå med rak rygg och ett stadigt grepp om stången. Böj armbågarna och lyft armarna upp mot bröstet. Håll armbågarna stilla genom rörelsen. Återgå långsamt och upprepa. Observera att hålla handlederna raka.',
+   rx:['1: 23 kg , 3 set , 10 reps'],sets:S(3,{kg:23,reps:10})},
+  {id:'gm',b:'3A',name:'Good morning med kettlebell',f:[],k:['lowb','glut','ham'],
+   txt:'Stå axelbrett med fötterna. Lyft kulan över huvudet och låt den vila på ryggen medan du håller i handtagen. Låt kroppsvikten vila på hälarna och för med rak rygg höfterna bakåt medan du böjer bröstet mot golvet. Stanna när överkroppen är vågrät och börja på en uppåtgående rörelse genom att pressa fram höfterna.',
+   rx:['1: 10 kg , 3 set , 10 reps'],notes:'Med boll framför kroppen',sets:S(3,{kg:10,reps:10})},
+  {id:'rl',b:'3B',name:'Rodd - låg',f:['sho','bic'],k:['trap','lat'],bw:1,
+   txt:'Stå bakåtlutad med rak kropp, håll i handtagen med raka armar i bandets riktning och med handryggarna mot taket. Dra dig upp mot handtagen samtidigt som du roterar ut tummarna så armbågarna blir tighta intill kroppens sidor. Släpp sedan tillbaka armar och axlar till startposition.',
+   tip:'Att tänka på: Pressa samman skulderbladen i toppläget.',
+   rx:['1: 3 set , 10 reps'],sets:S(3,{reps:10})}]},
+ {id:'p3',name:'Pass 3',warm:WARM23,ex:[
+  {id:'lp',b:'0',name:'Benpress',f:['quad'],k:['glut'],
+   txt:'Placera fötterna stabilt med en höftbredds mellanrum. Ha ca 90 graders vinkel i knäled. Spänn mage och korsrygg och pressa tills benen är nästan raka. Kom tillbaka till startpositionen och repetera. Behåll den upprätta positionen, trycket mot dynan med ländryggen genom hela rörelsen. Vänd rörelsen innan viktplattorna slår ihop.',
+   rx:['1: 30 kg','2: 36 kg','3: 42 kg','4: 51 kg','5: 51 kg'],notes:'Stege x5 set\n10 - 10 - 8 - 6 - 4 reps',sets:[{kg:30,reps:10},{kg:36,reps:10},{kg:42,reps:8},{kg:51,reps:6},{kg:51,reps:4}]},
+  {id:'bor',b:'1A',name:'Skivstångsrodd med underhandsgrepp',f:['bic'],k:['lat','trap','sho'],
+   txt:'Fäll i höften och stå lätt framåtlutad med aningen böjda knän. Håll ryggen rak, och låt stången hänga ned framför knäna. Ha ett axelbrett underhandsgrepp så får du lättare armbågarna intill kroppen. Dra upp stången längst låren samtidigt som du pressar ihop skulderbladen och för stången mot magen. Sänk långsamt tillbaka till utgångsläget.',
+   rx:['1: 35 kg'],notes:'3x6-8',sets:S(3,{kg:35,reps:'6-8'})},
+  {id:'idb',b:'1B',name:'Hantelpress - vinklad bänk',f:['chest','sho'],k:['tri'],hand:1,
+   txt:'Ligg på rygg på en lutande bänk med fötterna stabilt i golv eller på upphöjnad. Greppa hantlarna stadigt och håll ut dem en bit från kroppen. Pressa hantlarna från brösthöjd till nästan raka armar. Återgå till startposition.',
+   tip:'Att tänka på: Håll hantlarna ovanför armbågarna genom en rak rörelsebana uppåt. Behåll skulderbladen mot bänken genom rörelsen.',
+   rx:['1: 10,10 kg'],notes:'3x8',sets:S(3,{kg:10,reps:8})},
+  {id:'nsq',b:'2A',name:'Smala knäböj på upphöjning',f:['quad'],k:['glut'],
+   txt:'Ställ dig tätt ihop med benen och hälarna på en hög viktplatta. Böj på knäna och kom ner så djupt du kan. Spänn bålen och håll en upprätt överkropp genom hela rörelsen. Har du en vikt i händerna skall denna vara nära intill kroppen vid bröstet.',
+   rx:['1: 10 kg'],notes:'3x10',sets:S(3,{kg:10,reps:10})},
+  {id:'lm',b:'2B',name:'Joystick Enarmspress',f:['sho'],k:['tri'],side:1,
+   txt:'Stå stabilt. Greppa stången med en hand, i axelhöjd. Pressa upp stången på rak arm och långsamt ner igen. Håll kroppen stabil genom övningen genom en aktiverad bål.',
+   rx:['1: 30 kg'],notes:'3x8+8',sets:S(3,{kg:30,reps:8})},
+  {id:'dbug',b:'3',name:'Skalbaggen - Dead bug',f:['abs'],k:[],bw:1,
+   txt:'Ligg på rygg med 90 graders vinkel i axel-, höft- och knäled. Arbeta diagonalt genom att sänka ner höger arm och vänster ben, växla arm och ben. Observera att ryggslutet inte släpper från underlaget genom rörelsen, genom att aktivera bukmuskulaturen.',
+   rx:['1: 3 set , 15 reps'],notes:'Pinne mot knäna. Håll pressen genom hela övningen.',sets:S(3,{reps:15})}]}
+];
+const dbe=(x,y)=>`<circle class="eqf" cx="${x}" cy="${y}" r="4.6"/><circle class="hub" cx="${x}" cy="${y}" r="1.5"/>`;
+const plate=(x,y,r)=>`<circle class="pl" cx="${x}" cy="${y}" r="${r}"/><circle class="hub" cx="${x}" cy="${y}" r="1.8"/>`;
+const ln=(a,b,c,d,k='eqs')=>`<line class="${k}" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
+const rc=(x,y,w,h,k='eqf2')=>`<rect class="${k}" x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/>`;
+const pul=(x,y)=>`<circle class="eqf" cx="${x}" cy="${y}" r="2.6"/>`;
+const POSES={
+ pal:{h:[60,25],n:[60,34],p:[60,60],k1:[56,76],f1:[52,92],k2:[66,76],f2:[70,92],e1:[72,42],w1:[84,40],b:rc(6,6,6,87,'eqf')+pul(14,40)+ln(14,40,84,40,'cb')},
+ cr:{h:[41,37],n:[42,46],p:[40,74],k1:[60,62],f1:[78,72],e1:[30,58],w1:[48,62],b:rc(18,77,56,4)+ln(24,81,24,92)+ln(68,81,68,92)+rc(78,60,4,24,'eqf')+pul(94,68)+ln(48,62,94,68,'cb')},
+ lp:{h:[16,44],n:[22,52],p:[40,74],k1:[56,52],f1:[78,46],e1:[30,66],w1:[40,78],b:ln(58,92,112,32)+ln(12,38,34,80,'eqs thick')+ln(34,80,54,80)+ln(44,80,44,92),f:ln(80,34,84,57,'eqs thick')},
+ bor:{h:[84,42],n:[76,46],p:[48,58],k1:[60,75],f1:[60,92],e1:[64,57],w1:[67,68],m:plate(67,70,9)},
+ idb:{h:[38,40],n:[44,47],p:[64,72],k1:[80,66],f1:[84,92],e1:[46,31],w1:[52,17],b:ln(39,49,61,77,'eqs thick')+ln(58,79,82,79)+ln(62,79,62,92)+ln(80,79,80,92),f:dbe(52,15)},
+ nsq:{h:[58,35],n:[56,44],p:[50,72],k1:[72,66],f1:[62,88],e1:[62,62],w1:[64,50],b:rc(52,88,14,5,'pl'),f:plate(66,50,5)},
+ lm:{h:[60,23],n:[62,32],p:[64,58],k1:[62,75],f1:[60,92],k2:[68,75],f2:[70,92],e1:[50,33],w1:[40,26],b:ln(12,91,47,10)+pul(12,91),m:plate(45,15,7)},
+ dbug:{h:[96,82],n:[88,85],p:[56,85],k1:[56,66],f1:[40,66],k2:[38,84],f2:[20,86],e1:[88,70],w1:[88,55],e2:[102,86],w2:[114,86]},
+ mlk:{h:[78,40],n:[70,45],p:[46,62],k1:[66,74],f1:[58,92],e1:[68,62],w1:[66,80],m:plate(66,81,11)},
+ arr:{h:[80,62],n:[72,66],p:[50,76],k1:[34,83],f1:[18,91],e1:[80,60],w1:[87,53],b:ln(88,53,88,92)+ln(80,92,96,92)+ln(80,53,96,53)},
+ hls:{h:[60,22],n:[60,32],p:[60,58],k1:[64,75],f1:[66,92],k2:[56,75],f2:[54,92],e1:[74,33],w1:[87,33],e2:[46,33],w2:[33,33],f:dbe(90,33)+dbe(30,33)},
+ lc:{h:[42,31],n:[42,40],p:[44,70],k1:[66,70],f1:[60,89],e1:[50,56],w1:[56,67],b:rc(34,34,4,40)+rc(36,73,32,4)+ln(52,77,52,92)+rc(58,63,14,4,'eqf'),f:rc(55,84,9,6,'eqf')},
+ be:{h:[42,31],n:[42,40],p:[44,70],k1:[66,70],f1:[89,63],e1:[50,56],w1:[56,67],b:rc(34,34,4,40)+rc(36,73,32,4)+ln(52,77,52,92),f:rc(86,64,6,9,'eqf')},
+ ski:{h:[70,28],n:[64,36],p:[52,60],k1:[60,76],f1:[56,92],e1:[70,48],w1:[73,59],b:rc(84,4,9,89,'eqf')+rc(36,90,62,3)+ln(86,12,73,59,'cb')},
+ bbs:{h:[60,40],n:[54,46],p:[38,70],k1:[60,68],f1:[56,92],e1:[68,50],w1:[80,48],b:rc(22,73,18,20)},
+ chn:{h:[58,17],n:[58,27],p:[58,55],k1:[56,73],f1:[44,84],e1:[68,20],w1:[63,8],b:ln(28,8,92,8)+'<path class="cb" fill="none" d="M52 8Q48 40 56 73"/>'},
+ mp:{h:[60,22],n:[60,32],p:[60,58],k1:[60,75],f1:[60,92],k2:[64,75],f2:[66,92],e1:[63,18],w1:[61,7],f:plate(61,6,5)},
+ bss:{h:[58,29],n:[57,38],p:[56,64],k1:[74,70],f1:[74,92],k2:[44,84],f2:[30,64],e1:[57,52],w1:[57,64],b:rc(14,66,26,5)+ln(20,71,20,92)+ln(34,71,34,92)},
+ bcc:{h:[56,23],n:[55,32],p:[56,58],k1:[57,75],f1:[56,92],k2:[52,75],f2:[50,92],e1:[57,48],w1:[70,40],b:rc(96,6,6,87,'eqf')+pul(93,88)+ln(93,88,70,40,'cb'),f:ln(70,35,70,45)},
+ gm:{h:[86,46],n:[78,50],p:[52,58],k1:[58,75],f1:[60,92],e1:[76,64],w1:[82,58],f:'<circle class="eqf" cx="84" cy="62" r="5"/>'},
+ rl:{h:[70,28],n:[66,36],p:[48,62],k1:[39,77],f1:[30,91],e1:[74,28],w1:[82,19],b:ln(90,3,82,19)}
+};
+const MR={chest:[[16,22,3.6,3],[24,22,3.6,3]],sho:[[11.6,18,3,3],[28.4,18,3,3]],bic:[[8.6,28,2,4.5],[31.4,28,2,4.5]],tri:[[8.6,28,2,4.5],[31.4,28,2,4.5]],
+ abs:[[20,34,3.6,7]],obl:[[13.8,35,1.7,5],[26.2,35,1.7,5]],quad:[[16.2,62,3,9],[23.8,62,3,9]],ham:[[16.2,62,3,9],[23.8,62,3,9]],
+ glut:[[16,49,3.8,4],[24,49,3.8,4]],lat:[[15,30,3,6],[25,30,3,6]],trap:[[20,19,6,3]],lowb:[[20,41,2.4,5]]};
+const body=(list,x)=>`<g transform="translate(${x} 0)"><circle class="sil" cx="20" cy="7" r="5"/><rect class="sil" x="11" y="14" width="18" height="36" rx="5"/><path class="sill" d="M11.5 17L6.5 46M28.5 17L33.5 46" stroke-width="5"/><path class="sill" d="M16 48L15.5 88M24 48L24.5 88" stroke-width="7"/>${(list||[]).flatMap(r=>MR[r]||[]).map(([cx,cy,rx,ry])=>`<ellipse class="msc" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`).join('')}</g>`;
+const mmap=e=>`<svg class="mm" viewBox="-2 -2 88 94" aria-hidden="true">${body(e.f,0)}${body(e.k,44)}${e.heart?'<path class="msc" d="M42 20c-2-3-7-2-7 2c0 3 4 5 7 8c3-3 7-5 7-8c0-4-5-5-7-2z"/>':''}</svg>`;
+function pose(id){const P=POSES[id];if(!P)return'';const off=([x,y])=>[x-3,y-1];
+ const k2=P.k2||off(P.k1),f2=P.f2||off(P.f1),e2=P.e2||off(P.e1),w2=P.w2||off(P.w1);
+ const pl=(a,c)=>`<polyline class="${c}" points="${a.map(q=>q.join(',')).join(' ')}"/>`;
+ return `<svg class="pose" viewBox="0 0 120 100" aria-hidden="true"><line class="gr" x1="4" y1="93.5" x2="116" y2="93.5"/>${P.b||''}${pl([P.n,e2,w2],'lb')}${pl([P.p,k2,f2],'lb')}${pl([P.n,P.p],'lm tr')}${pl([P.p,P.k1,P.f1],'lm')}<circle class="hd" cx="${P.h[0]}" cy="${P.h[1]}" r="6.5"/>${P.m||''}${pl([P.n,P.e1,P.w1],'lm')}${P.f||''}</svg>`}
+
+
+const ALL=PROGRAM.flatMap(p=>p.ex.map(e=>({...e,pass:p.id,passName:p.name})));
+const EX=Object.fromEntries(ALL.map(e=>[e.id,e]));
+const PASS=Object.fromEntries(PROGRAM.map(p=>[p.id,p]));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lines=t=>esc(t).split('\n').join('<br>');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const MON=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const fmtDate=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(d||''));if(!m)return esc(d);const y=+m[1]===new Date().getFullYear()?'':' '+m[1];return `${+m[3]} ${MON[+m[2]-1]}${y}`};
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+const topReps=r=>Math.max(...(String(r).match(/\d+/g)||[0]).map(Number));
+function fields(e){if(e.erg)return[{k:'m',u:'meter'},{k:'spm',u:'tag/min'}];const r={k:'reps',u:'reps'+(e.side?'/sida':'')};
+ return e.bw?[r]:[{k:'kg',u:e.assist?'kg hjälp':e.hand?'kg/hand':'kg'},r]}
+const fmtSet=(e,s)=>e.erg?`${esc(s.m||'–')} m${s.spm?' · '+esc(s.spm)+'/min':''}`:e.bw?esc(s.reps):`${esc(s.kg)}×${esc(s.reps)}`;
+const metric=(e,a)=>{const v=a.map(x=>num(e.erg?x.m:e.bw?x.reps:x.kg));return e.assist?Math.min(...v):Math.max(...v)};
+
+let logs=[],store=null,progSel='',flash='',pending=false;
+let draft={sets:{},meta:{}};
+try{const d=JSON.parse(localStorage.getItem('gymlogg-utkast2')||'null');if(d&&d.sets&&d.meta)draft=d}catch(e){}
+const saveDraft=()=>{try{localStorage.setItem('gymlogg-utkast2',JSON.stringify(draft))}catch(e){}};
+const meta=p=>draft.meta[p]||(draft.meta[p]={date:today(),warm:[]});
+const key=s=>String(s.date)+String(s.saved).padStart(15,'0');
+const sorted=()=>[...logs].sort((a,b)=>key(b).localeCompare(key(a)));
+const lastFor=id=>sorted().find(s=>s.ex&&Array.isArray(s.ex[id])&&s.ex[id].length);
+function prefill(e,i){const last=lastFor(e.id),t=e.sets[i],o={done:false};
+ if(last){const a=last.ex[e.id],s=a[i]||a[a.length-1];fields(e).forEach(f=>o[f.k]=e.erg?'':s[f.k]);return o}
+ fields(e).forEach(f=>o[f.k]=f.k==='reps'?num(t.reps):t[f.k]);return o}
+const val=(p,e,i)=>draft.sets[p]?.[e.id]?.[i]||prefill(e,i);
+function setVal(p,e,i,patch){const s=draft.sets[p]||(draft.sets[p]={});const x=s[e.id]||(s[e.id]={});x[i]={...val(p,e,i),...patch};saveDraft()}
+
+function card(p,e){const last=lastFor(e.id),fs=fields(e);
+ const rows=e.sets.map((t,i)=>{const v=val(p.id,e,i);return `<div class="set" data-ex="${e.id}" data-i="${i}"><span class="n">${i+1}</span>`+
+  (fs.length===1?'<span class="bwl">Kroppsvikt</span>':'')+
+  fs.map(f=>`<label><input inputmode="${f.k==='kg'?'decimal':'numeric'}" data-f="${f.k}" value="${esc(v[f.k])}" aria-label="${f.u} ${e.erg?'intervall':'set'} ${i+1}"><span>${f.u.replace('/','/<wbr>')}</span></label>`).join('')+
+  `</div>`}).join('');
+ let hint='';
+ if(last&&!e.bw&&!e.erg){const a=last.ex[e.id];if(a.length>=e.sets.length&&a.every((s,i)=>num(s.reps)>=topReps((e.sets[i]||e.sets[0]).reps)))
+  hint=`<p class="hint">Alla reps klara förra gången – ${e.assist?'prova lite mindre hjälpvikt':'prova lite tyngre'} idag.</p>`}
+ const desc=e.txt.split('\n').map(x=>`<p>${esc(x)}</p>`).join('')+(e.tip?`<p>${esc(e.tip)}</p>`:'');
+ const dn=!!meta(p.id).done?.[e.id];
+ return `<article class="ex${dn?' done':''}" data-card="${e.id}"><div class="eh">${e.b?`<span class="blk">${e.b}</span>`:''}<h3>${esc(e.name)}</h3><button class="chk" data-chk aria-pressed="${dn}">${dn?'✓ Klar':'Klar?'}</button></div>
+ <div class="eb"><div class="figs">${pose(e.pose||e.id)}${mmap(e)}</div><div>
+ ${e.rx.length?`<p class="rx">${e.rx.map(esc).join('<br>')}</p>`:''}${e.notes?`<p class="an"><b>Anteckningar</b>${lines(e.notes)}</p>`:''}
+ ${last?`<p class="last">Förra (${fmtDate(last.date)}): ${last.ex[e.id].map(s=>fmtSet(e,s)).join(', ')}</p>`:''}</div></div>
+ <details><summary>Instruktion</summary>${desc}</details>
+ <div class="sets">${rows}</div>${hint}</article>`}
+
+function renderPass(p){const m=meta(p.id);
+ let h=`<div class="top"><h2>${p.name}</h2><label class="date">Datum<input type="date" id="date" value="${esc(m.date||today())}"></label></div>
+ <section class="warm"><p class="wt">${lines(p.warm)}</p><div class="chips">${['Roddmaskin','Varv 1','Varv 2','Varv 3'].map((w,i)=>`<button class="chip${m.warm[i]?' on':''}" data-warm="${i}" aria-pressed="${!!m.warm[i]}">${w}</button>`).join('')}</div></section>`;
+ let prev=null;
+ p.ex.forEach(e=>{const g=e.b[0];if(prev!==null&&g!==prev)h+='<div class="rest">Vila</div>';prev=g;h+=card(p,e)});
+ h+=`<p class="note">Fälten fylls i med det du gjorde förra gången (annars programmets vikter).</p><button class="save" id="save"${store?'':' disabled'}>${store?'Spara passet':'Väntar på lagring…'}</button><p class="msg" id="msg">${esc(flash)}</p>`;
+ return h}
+
+let chartPts=[];
+function renderProg(){
+ let h='<div class="top"><h2>Utveckling</h2></div>';
+ const known=logs.filter(s=>s.ex&&Object.keys(s.ex).some(k=>EX[k]));
+ if(!known.length)return h+'<div class="empty">Inga sparade pass än. Logga ett pass så växer kurvorna fram här.</div>';
+ if(!EX[progSel])progSel=(ALL.find(e=>known.some(s=>s.ex[e.id]))||ALL[0]).id;
+ const e=EX[progSel];
+ const pts=known.filter(s=>Array.isArray(s.ex[e.id])).sort((a,b)=>key(a).localeCompare(key(b)))
+  .map(s=>{const a=s.ex[e.id];return{date:s.date,sets:a,v:metric(e,a),vol:a.reduce((t,x)=>t+num(x.kg)*num(x.reps),0)}});
+ chartPts=pts;
+ const unit=e.erg?'m':e.bw?'reps':'kg',showVol=!e.bw&&!e.erg&&!e.assist;
+ h+=`<label class="pick">Övning<select id="pick">${PROGRAM.map(p=>`<optgroup label="${p.name}">${p.ex.map(x=>`<option value="${x.id}"${x.id===e.id?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
+ if(!pts.length)h+='<div class="empty" style="margin-top:12px">Ingen loggning av den här övningen än.</div>';
+ else{const d=pts[pts.length-1].v-pts[0].v,lbl=e.erg?'Längsta intervall senast':e.assist?'Lägsta hjälpvikt senast':e.bw?'Bästa set senast':'Tyngsta set senast';
+  h+=`<div class="kpis"><div class="kpi"><b>${esc(pts[pts.length-1].v)} ${unit}</b><span>${lbl}</span></div><div class="kpi"><b>${d>0?'+':''}${esc(Math.round(d*10)/10)} ${unit}</b><span>Sedan ${fmtDate(pts[0].date)}</span></div><div class="kpi"><b>${pts.length}</b><span>Gånger loggad</span></div></div>
+  <div class="fig"><svg id="chart" role="img" aria-label="${esc(e.name)} över tid"></svg></div>
+  <table><thead><tr><th>Datum</th><th>${e.erg?'Intervaller':'Set'}</th>${showVol?'<th class="r">Volym</th>':''}</tr></thead><tbody>${[...pts].reverse().map(x=>`<tr><td class="nw">${fmtDate(x.date)}</td><td>${x.sets.map(s=>fmtSet(e,s)).join(' · ')}</td>${showVol?`<td class="r nw">${esc(Math.round(x.vol))} kg</td>`:''}</tr>`).join('')}</tbody></table>`}
+ h+=`<h3 class="sec">Alla pass</h3><ul class="hist">${sorted().map(s=>{const n=Object.values(s.ex||{}).reduce((t,a)=>t+(a.length||0),0);return `<li><div>${fmtDate(s.date)} · ${esc(PASS[s.pass]?.name||s.pass)}<small>${n} set</small></div><button class="del" data-del="${esc(s.id)}">Ta bort</button></li>`}).join('')}</ul>
+ <div class="tools"><button class="tool" id="exp">Exportera backup</button><label class="tool imp">Importera backup<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="tool" id="copy">Kopiera data</button></div><p class="msg" id="msg">${esc(flash)}</p>`;
+ return h}
+const ro=new ResizeObserver(()=>drawChart());
+function drawChart(){const s=$('#chart');if(!s||!chartPts.length)return;const w=s.clientWidth,h=s.clientHeight;if(!w||!h)return;
+ const d=chartPts,narrow=w<520,pl=narrow?34:42,pr=narrow?30:40,pt=22,pb=28;
+ let lo=Math.min(...d.map(p=>p.v)),hi=Math.max(...d.map(p=>p.v));if(lo===hi){lo-=2;hi+=2}const pad=(hi-lo)*.2;lo=Math.max(0,lo-pad);hi+=pad;
+ const X=i=>d.length===1?(pl+w-pr)/2:pl+(w-pl-pr)*i/(d.length-1),Y=v=>pt+(h-pt-pb)*(1-(v-lo)/(hi-lo));
+ let g='';const nt=narrow?3:4;
+ for(let i=0;i<=nt;i++){const v=lo+(hi-lo)*i/nt,y=Y(v);g+=`<line x1="${pl}" x2="${w-pr+8}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-6}" y="${y+4}" text-anchor="end">${Math.round(v)}</text>`}
+ const path=d.map((p,i)=>`${i?'L':'M'}${X(i)},${Y(p.v)}`).join('');
+ g+=`<path d="${path}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ g+=d.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4.5" fill="var(--bg)" stroke="var(--acc)" stroke-width="2.5"/>`).join('');
+ const li=d.length-1;g+=`<text class="vl" x="${X(li)}" y="${Y(d[li].v)-10}" text-anchor="middle">${esc(d[li].v)}</text>`;
+ const lab=narrow?[0,li]:[0,Math.floor(li/2),li];[...new Set(lab)].forEach(i=>{g+=`<text x="${X(i)}" y="${h-9}" text-anchor="${d.length===1?'middle':i===0?'start':i===li?'end':'middle'}">${fmtDate(d[i].date)}</text>`});
+ s.innerHTML=g}
+
+let tab='p1';
+function render(){pending=false;tab=location.hash.slice(1);if(!PASS[tab]&&tab!=='utveckling')tab='p1';
+ document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ $('#main').innerHTML=tab==='utveckling'?renderProg():renderPass(PASS[tab]);
+ $('#timer').hidden=tab==='utveckling';
+ const c=$('#chart');if(c){ro.disconnect();ro.observe(c);drawChart()}}
+function softRender(){const a=document.activeElement;if(a&&a.matches&&a.matches('#main input,#main select')){pending=true;return}render()}
+function say(t){flash=t;const m=$('#msg');if(m)m.textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>{flash='';const m2=$('#msg');if(m2)m2.textContent=''},5000)}
+const status=t=>{$('#status').textContent=t};
+
+const main=$('#main');
+main.addEventListener('input',ev=>{const t=ev.target;if(!t.dataset.f)return;const r=t.closest('.set');setVal(tab,EX[r.dataset.ex],+r.dataset.i,{[t.dataset.f]:t.value})});
+main.addEventListener('change',ev=>{const t=ev.target;if(t.id==='imp'&&t.files[0]){t.files[0].text().then(x=>{const a=JSON.parse(x);if(!Array.isArray(a))throw 0;store.merge(a);flash=`Importerade ${a.length} pass.`;render()}).catch(()=>say('Filen gick inte att läsa.'));return}if(t.id==='date'){meta(tab).date=t.value||today();saveDraft()}if(t.id==='pick'){progSel=t.value;render()}});
+main.addEventListener('focusout',()=>{setTimeout(()=>{if(pending&&!(document.activeElement&&document.activeElement.matches('#main input,#main select')))render()},50)});
+main.addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t)return;
+ if(t.dataset.warm!==undefined){const m=meta(tab),i=+t.dataset.warm;m.warm[i]=!m.warm[i];saveDraft();t.classList.toggle('on',m.warm[i]);t.setAttribute('aria-pressed',m.warm[i]);return}
+ if(t.hasAttribute('data-chk')){const c=t.closest('.ex'),id=c.dataset.card,m=meta(tab),d=m.done||(m.done={}),on=!d[id];d[id]=on;saveDraft();
+  c.classList.toggle('done',on);t.setAttribute('aria-pressed',on);t.textContent=on?'✓ Klar':'Klar?';if(on)startTimer();return}
+ if(t.id==='save')return savePass(PASS[tab],t);
+ if(t.dataset.del){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Bekräfta';setTimeout(()=>{t.classList.remove('arm');t.textContent='Ta bort'},3500);return}
+  t.disabled=true;try{await store.del(t.dataset.del);if(store.local)render();say('Passet borttaget.')}catch(e){t.disabled=false;say('Kunde inte ta bort – försök igen.')}return}
+ if(t.id==='exp'){const blob=new Blob([JSON.stringify(sorted(),null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='traningslogg-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);say('Backup sparad som fil.');return}
+ if(t.id==='copy'){try{await navigator.clipboard.writeText(JSON.stringify(sorted(),null,1));say('Kopierat till urklipp.')}catch(e){say('Kopieringen nekades av webbläsaren.')}}
+});
+async function savePass(p,btn){const ex={};let cnt=0;
+ const dn=meta(p.id).done||{};let nex=0;
+ p.ex.forEach(e=>{if(!dn[e.id])return;nex++;ex[e.id]=e.sets.map((t,i)=>{const v=val(p.id,e,i),x={};fields(e).forEach(f=>x[f.k]=num(v[f.k]));cnt++;return x})});
+ if(!nex){say('Bocka av övningarna du har gjort (Klar?) innan du sparar.');return}
+ const s={id:'s'+Date.now(),date:meta(p.id).date||today(),pass:p.id,ex,saved:Date.now()};
+ btn.disabled=true;btn.textContent='Sparar…';
+ try{await store.save(s);delete draft.sets[p.id];delete draft.meta[p.id];saveDraft();flash=`Sparat – ${nex} övningar, ${cnt} set. Bra jobbat!`;render();say(flash)}
+ catch(e){btn.disabled=false;btn.textContent='Spara passet';say('Kunde inte spara – försök igen.')}}
+
+let tEnd=0,tInt=null,tLen=90;const timer=$('#timer'),tv=$('#tv');
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function tick(){const left=Math.max(0,Math.ceil((tEnd-Date.now())/1000));tv.textContent=mmss(left);
+ if(left<=0&&tInt){clearInterval(tInt);tInt=null;timer.classList.add('done');tv.textContent='Kör!';try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}
+function startTimer(){tEnd=Date.now()+tLen*1000;timer.classList.remove('done');clearInterval(tInt);tInt=setInterval(tick,250);tick()}
+timer.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const t=+b.dataset.t;
+ if(!t){clearInterval(tInt);tInt=null;timer.classList.remove('done');tv.textContent=mmss(tLen);return}
+ tLen=t;timer.querySelectorAll('button[data-t]').forEach(x=>x.classList.toggle('sel',x===b));startTimer()});
+
+function localStore(){try{logs=JSON.parse(localStorage.getItem('gymlogg-pass')||'[]')||[]}catch(e){logs=[]}
+ const put=()=>{try{localStorage.setItem('gymlogg-pass',JSON.stringify(logs))}catch(e){}};
+ return{local:true,save:async s=>{logs=logs.filter(x=>x.id!==s.id).concat(s);put();upd()},del:async id=>{logs=logs.filter(x=>x.id!==id);put();upd()},merge:a=>{const m=new Map(logs.map(x=>[x.id,x]));a.forEach(x=>{if(x&&x.id&&x.ex)m.set(x.id,x)});logs=[...m.values()];put();upd()}}}
+
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+render();
+store=localStore();
+const upd=()=>status(`Sparas på den här enheten · ${logs.length} pass`);upd();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+render();
+
+
+}
+</script>
+</body></html>
